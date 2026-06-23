@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROXY VIP V2 - Hệ thống quản lý</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        dark: '#0F172A',
+                        light: '#F8FAFC',
+                        success: '#00B42A',
+                        warning: '#FF7D00',
+                        danger: '#F53F3F'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            }
+            .card-3d {
+                transform-style: preserve-3d;
+                transition: all 0.3s ease;
+            }
+            .card-3d:hover {
+                transform: translateY(-8px) rotateX(5deg) rotateY(5deg);
+                box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+            }
+            .tab-active {
+                @apply bg-primary text-white font-medium;
+            }
+            .btn-hover {
+                transition: all 0.2s ease;
+            }
+            .btn-hover:hover {
+                transform: scale(1.03);
+            }
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="text-gray-100">
+    <!-- Nút hỗ trợ -->
+    <div class="fixed top-4 left-4 z-50">
+        <button onclick="window.open('https://zalo.me/0372822927', '_blank')" 
+                class="bg-blue-500 hover:bg-blue-600 text-white p-3 rounded-full shadow-lg btn-hover">
+            <i class="fa fa-comments-o text-xl"></i>
+        </button>
+    </div>
+
+    <!-- Màn hình đăng ký / đăng nhập -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white/10 backdrop-blur-lg p-8 rounded-2xl shadow-2xl w-full max-w-md border border-white/20 card-3d">
+            <h2 class="text-3xl font-bold text-center mb-6 text-shadow">PROXY VIP V2</h2>
+            
+            <!-- Form đăng nhập -->
+            <div id="login-form" class="block">
+                <h3 class="text-xl font-semibold mb-4 text-center">Đăng nhập tài khoản</h3>
+                <div class="mb-4">
+                    <label class="block mb-2 text-sm">Tên tài khoản</label>
+                    <input type="text" id="login-user" class="w-full p-3 rounded-lg bg-white/20 border border-white/30 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Nhập tên tài khoản">
+                </div>
+                <div class="mb-4">
+                    <label class="block mb-2 text-sm">Mật khẩu</label>
+                    <input type="password" id="login-pass" class="w-full p-3 rounded-lg bg-white/20 border border-white/30 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Nhập mật khẩu">
+                </div>
+                <button onclick="login()" class="w-full bg-primary hover:bg-primary/90 p-3 rounded-lg font-medium btn-hover">Đăng nhập</button>
+                <p class="text-center mt-4">Chưa có tài khoản? <a href="#" onclick="switchForm('register')" class="text-blue-300 hover:underline">Đăng ký ngay</a></p>
+                <p class="text-center mt-2 text-sm text-gray-300">Admin? <a href="#" onclick="showAdminLogin()" class="text-yellow-300 hover:underline">Vào quản trị</a></p>
+            </div>
+
+            <!-- Form đăng ký -->
+            <div id="register-form" class="hidden">
+                <h3 class="text-xl font-semibold mb-4 text-center">Tạo tài khoản mới</h3>
+                <div class="mb-4">
+                    <label class="block mb-2 text-sm">Tên tài khoản</label>
+                    <input type="text" id="reg-user" class="w-full p-3 rounded-lg bg-white/20 border border-white/30 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Nhập tên tài khoản">
+                </div>
+                <div class="mb-4">
+                    <label class="block mb-2 text-sm">Mật khẩu</label>
+                    <input type="password" id="reg-pass" class="w-full p-3 rounded-lg bg-white/20 border border-white/30 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Tạo mật khẩu">
+                </div>
+                <button onclick="register()" class="w-full bg-success hover:bg-success/90 p-3 rounded-lg font-medium btn-hover">Đăng ký</button>
+                <p class="text-center mt-4">Đã có tài khoản? <a href="#" onclick="switchForm('login')" class="text-blue-300 hover:underline">Đăng nhập</a></p>
+            </div>
+
+            <!-- Form đăng nhập admin -->
+            <div id="admin-login" class="hidden">
+                <h3 class="text-xl font-semibold mb-4 text-center text-yellow-300">TRUY CẬP QUẢN TRỊ</h3>
+                <div class="mb-4">
+                    <label class="block mb-2 text-sm">Mật khẩu quản trị</label>
+                    <input type="password" id="admin-pass" class="w-full p-3 rounded-lg bg-white/20 border border-white/30 focus:outline-none focus:ring-2 focus:ring-warning" placeholder="Nhập mật khẩu">
+                </div>
+                <button onclick="adminLogin()" class="w-full bg-warning hover:bg-warning/90 p-3 rounded-lg font-medium btn-hover">Vào hệ thống</button>
+                <p class="text-center mt-4"><a href="#" onclick="switchForm('login')" class="text-blue-300 hover:underline">Quay lại</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Giao diện chính người dùng -->
+    <div id="user-dashboard" class="hidden min-h-screen p-4 md:p-6">
+        <div class="max-w-6xl mx-auto">
+            <!-- Header -->
+            <div class="bg-white/10 backdrop-blur-lg p-4 rounded-xl mb-6 flex flex-wrap justify-between items-center gap-4 border border-white/20">
+                <h2 class="text-2xl font-bold">PROXY VIP V2</h2>
+                <div class="flex items-center gap-4">
+                    <div class="text-lg">Số dư: <span class="text-yellow-300 font-bold" id="user-balance">0</span> đ</div>
+                    <button onclick="logout()" class="bg-danger hover:bg-danger/90 px-4 py-2 rounded-lg text-sm btn-hover">Đăng xuất</button>
+                </div>
+            </div>
+
+            <!-- Mua gói PROXY -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-4">Chọn gói PROXY</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="bg-white/10 backdrop-blur-lg p-6 rounded-xl border border-white/20 card-3d">
+                        <h4 class="text-lg font-bold mb-2">Gói Ngày</h4>
+                        <p class="text-3xl text-yellow-300 font-bold mb-4">30.000 đ</p>
+                        <button onclick="buyProxy('ngay', 30000)" class="w-full bg-primary hover:bg-primary/90 p-2 rounded-lg btn-hover">Mua ngay</button>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-lg p-6 rounded-xl border border-white/20 card-3d">
+                        <h4 class="text-lg font-bold mb-2">Gói Tuần</h4>
+                        <p class="text-3xl text-yellow-300 font-bold mb-4">120.000 đ</p>
+                        <button onclick="buyProxy('tuan', 120000)" class="w-full bg-primary hover:bg-primary/90 p-2 rounded-lg btn-hover">Mua ngay</button>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-lg p-6 rounded-xl border border-white/20 card-3d">
+                        <h4 class="text-lg font-bold mb-2">Gói Tháng</h4>
+                        <p class="text-3xl text-yellow-300 font-bold mb-4">250.000 đ</p>
+                        <button onclick="buyProxy('thang', 250000)" class="w-full bg-primary hover:bg-primary/90 p-2 rounded-lg btn-hover">Mua ngay</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nạp tiền -->
+            <div class="mb-8 bg-white/10 backdrop-blur-lg p-5 rounded-xl border border-white/20">
+                <h3 class="text-xl font-semibold mb-4">Nạp tiền vào tài khoản</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Nạp chuyển khoản -->
+                    <div>
+                        <h4 class="text-lg font-medium mb-3">💳 Chuyển khoản ngân hàng</h4>
+                        <div class="bg-white/5 p-4 rounded-lg mb-3">
+                            <p class="mb-1">Ngân hàng: <span class="font-medium">MB Bank</span></p>
+                            <p class="mb-1">STK: <span class="font-mono font-medium">0372822927</span></p>
+                            <p class="mb-1">Chủ TK: <span class="font-medium">TRAN TRUNG SANG</span></p>
+                            <p class="mb-2">Nội dung: <span class="font-mono font-medium">10008386 + Tên tài khoản</span></p>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="number" id="amount-bank" min="30000" step="1000" placeholder="Tối thiểu 30.000đ" class="flex-1 p-2 rounded-lg bg-white/20 border border-white/30">
+                            <button onclick="requestBankDeposit()" class="bg-success hover:bg-success/90 px-3 rounded-lg btn-hover">Xác nhận</button>
+                        </div>
+                    </div>
+
+                    <!-- Nạp thẻ cào -->
+                    <div>
+                        <h4 class="text-lg font-medium mb-3">💵 Nạp thẻ cào</h4>
+                        <div class="space-y-3">
+                            <select id="card-provider" class="w-full p-2 rounded-lg bg-white/20 border border-white/30">
+                                <option value="">Chọn nhà mạng</option>
+                                <option value="Viettel">Viettel</option>
+                                <option value="Vinaphone">Vinaphone</option>
+                                <option value="Mobifone">Mobifone</option>
+                                <option value="Garena">Garena</option>
+                                <option value="Zing">Zing</option>
+                            </select>
+                            <select id="card-value" class="w-full p-2 rounded-lg bg-white/20 border border-white/30">
+                                <option value="">Chọn mệnh giá</option>
+                                <option value="20000">20.000 đ</option>
+                                <option value="30000">30.000 đ</option>
+                                <option value="50000">50.000 đ</option>
+                                <option value="100000">100.000 đ</option>
+                                <option value="200000">200.000 đ</option>
+                                <option value="500000">500.000 đ</option>
+                            </select>
+                            <input type="text" id="card-seri" placeholder="Nhập số seri" class="w-full p-2 rounded-lg bg-white/20 border border-white/30">
+                            <input type="text" id="card-code" placeholder="Nhập mã thẻ" class="w-full p-2 rounded-lg bg-white/20 border border-white/30">
+                            <button onclick="requestCardDeposit()" class="w-full bg-success hover:bg-success/90 p-2 rounded-lg btn-hover">Gửi yêu cầu</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Các tab chức năng -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-xl border border-white/20 overflow-hidden">
+                <div class="flex overflow-x-auto border-b border-white/20">
+                    <button onclick="switchTab('key')" id="tab-key" class="tab-active px-4 py-3 whitespace-nowrap">🔑 Nhận key</button>
+                    <button onclick="switchTab('deposit')" id="tab-deposit" class="px-4 py-3 whitespace-nowrap">💴 Lịch sử nạp tiền</button>
+                    <button onclick="switchTab('transaction')" id="tab-transaction" class="px-4 py-3 whitespace-nowrap">💰 Lịch sử giao dịch</button>
+                    <button onclick="switchTab('cancel')" id="tab-cancel" class="px-4 py-3 whitespace-nowrap">💵 Lịch sử huỷ</button>
+                </div>
+
+                <!-- Tab Nhận key -->
+                <div id="content-key" class="p-5">
+                    <h4 class="font-medium mb-3">Danh sách key đã nhận</h4>
+                    <div id="list-key" class="space-y-2 text-sm">Chưa có key nào</div>
+                </div>
+
+                <!-- Tab Lịch sử nạp -->
+                <div id="content-deposit" class="hidden p-5">
+                    <h4 class="font-medium mb-3">Yêu cầu & Lịch sử nạp tiền</h4>
+                    <div id="list-deposit" class="space-y-2 text-sm">Chưa có giao dịch nào</div>
+                </div>
+
+                <!-- Tab Lịch sử giao dịch -->
+                <div id="content-transaction" class="hidden p-5">
+                    <h4 class="font-medium mb-3">Lịch sử nhận/trừ tiền</h4>
+                    <div id="list-transaction" class="space-y-2 text-sm">Chưa có giao dịch nào</div>
+                </div>
+
+                <!-- Tab Lịch sử huỷ -->
+                <div id="content-cancel" class="hidden p-5">
+                    <h4 class="font-medium mb-3">Yêu cầu bị huỷ</h4>
+                    <div id="list-cancel" class="space-y-2 text-sm">Chưa có yêu cầu nào bị huỷ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Giao diện quản trị admin -->
+    <div id="admin-dashboard" class="hidden min-h-screen p-4 md:p-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="bg-white/10 backdrop-blur-lg p-4 rounded-xl mb-6 flex justify-between items-center border border-white/20">
+                <h2 class="text-2xl font-bold text-yellow-300">QUẢN TRỊ HỆ THỐNG</h2>
+                <button onclick="logout()" class="bg-danger hover:bg-danger/90 px-4 py-2 rounded-lg btn-hover">Đăng xuất</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Quản lý tài khoản -->
+                <div class="bg-white/10 backdrop-blur-lg p-5 rounded-xl border border-white/20">
+                    <h3 class="text-lg font-semibold mb-3">📋 Lịch sử tạo tài khoản</h3>
+                    <div id="admin-accounts" class="max-h-60 overflow-y-auto text-sm space-y-2">Đang tải...</div>
+                </div>
+
+                <!-- Yêu cầu nạp chuyển khoản -->
+                <div class="bg-white/10 backdrop-blur-lg p-5 rounded-xl border border-white/20">
+                    <h3 class="text-lg font-semibold mb-3">💳 Yêu cầu chuyển khoản</h3>
+                    <div id="admin-bank-reqs" class="max-h-60 overflow-y-auto text-sm space-y-2">Chưa có yêu cầu</div>
+                </div>
+
+                <!-- Yêu cầu nạp thẻ -->
+                <div class="bg-white/10 backdrop-blur-lg p-5 rounded-xl border border-white/20">
+                    <h3 class="text-lg font-semibold mb-3">💵 Yêu cầu nạp thẻ cào</h3>
+                    <div id="admin-card-reqs" class="max-h-60 overflow-y-auto text-sm space-y-2">Chưa có yêu cầu</div>
+                </div>
+
+                <!-- Yêu cầu mua key -->
+                <div class="bg-white/10 backdrop-blur-lg p-5 rounded-xl border border-white/20">
+                    <h3 class="text-lg font-semibold mb-3">🔑 Yêu cầu mua PROXY</h3>
+                    <div id="admin-key-reqs" class="max-h-60 overflow-y-auto text-sm space-y-2">Chưa có yêu cầu</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Khởi tạo dữ liệu ban đầu
+        let currentUser = null;
+        const ADMIN_PASS = "CJSUFHEKKNFH3872FDJQ";
+
+        // Lấy dữ liệu từ bộ nhớ trình duyệt
+        function getStorage() {
+            return {
+                users: JSON.parse(localStorage.getItem('proxy_users')) || [],
+                accountsLog: JSON.parse(localStorage.getItem('proxy_accounts_log')) || [],
+                bankRequests: JSON.parse(localStorage.getItem('proxy_bank_reqs')) || [],
+                cardRequests: JSON.parse(localStorage.getItem('proxy_card_reqs')) || [],
+                keyRequests: JSON.parse(localStorage.getItem('proxy_key_reqs')) || [],
+                transactions: JSON.parse(localStorage.getItem('proxy_transactions')) || [],
+                userKeys: JSON.parse(localStorage.getItem('proxy_user_keys')) || []
+            };
+        }
+
+        // Lưu dữ liệu vào bộ nhớ
+        function saveStorage(data) {
+            localStorage.setItem('proxy_users', JSON.stringify(data.users));
+            localStorage.setItem('proxy_accounts_log', JSON.stringify(data.accountsLog));
+            localStorage.setItem('proxy_bank_reqs', JSON.stringify(data.bankRequests));
+            localStorage.setItem('proxy_card_reqs', JSON.stringify(data.cardRequests));
+            localStorage.setItem('proxy_key_reqs', JSON.stringify(data.keyRequests));
+            localStorage.setItem('proxy_transactions', JSON.stringify(data.transactions));
+            localStorage.setItem('proxy_user_keys', JSON.stringify(data.userKeys));
+        }
+
+        // Chuyển đổi form đăng nhập/đăng ký
+        function switchForm(type) {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('register-form').classList.add('hidden');
+            document.getElementById('admin-login').classList.add('hidden');
+            document.getElementById(type + '-form').classList.remove('hidden');
+        }
+
+        function showAdminLogin() {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('admin-login').classList.remove('hidden');
+        }
+
+        // Đăng ký tài khoản
+        function register() {
+            const user = document.getElementById('reg-user').value.trim();
+            const pass = document.getElementById('reg-pass').value.trim();
+            const data = getStorage();
+
+            if (!user || !pass) return alert('Vui lòng nhập đủ thông tin!');
+            if (data.users.find(u => u.username === user)) return alert('Tên tài khoản đã tồn tại!');
+
+            const newUser = { id: Date.now(), username: user, password: pass, balance: 0 };
+            data.users.push(newUser);
+            data.accountsLog.push({ id: Date.now(), userId: newUser.id, username: user, time: new Date().toLocaleString('vi-VN') });
+            saveStorage(data);
+
+            alert('Tạo tài khoản thành công!');
+            document.getElementById('reg-user').value = '';
+            document.getElementById('reg-pass').value = '';
+            switchForm('login');
+        }
+
+        // Đăng nhập
+        function login() {
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+            const data = getStorage();
+            const found = data.users.find(u => u.username === user && u.password === pass);
+
+            if (!found) return alert('Tài khoản hoặc mật khẩu không đúng!');
+
+            currentUser = found;
+            localStorage.setItem('current_user', JSON.stringify(found));
+            showUserDashboard();
+        }
+
+        // Đăng nhập admin
+        function adminLogin() {
+            const pass = document.getElementById('admin-pass').value.trim();
+            if (pass !== ADMIN_PASS) return alert('Mật khẩu không đúng!');
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('admin-dashboard').classList.remove('hidden');
+            loadAdminData();
+        }
+
+        // Hiển thị giao diện người dùng
+        function showUserDashboard() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('user-dashboard').classList.remove('hidden');
+            updateUserInfo();
+            loadUserTabs();
+        }
+
+        // Cập nhật thông tin người dùng
+        function updateUserInfo() {
+            document.getElementById('user-balance').textContent = currentUser.balance.toLocaleString('vi-VN');
+        }
+
+        // Đăng xuất
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('current_user');
+            document.getElementById('user-dashboard').classList.add('hidden');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            switchForm('login');
+        }
+
+        // Chuyển tab người dùng
+        function switchTab(tab) {
+            ['key', 'deposit', 'transaction', 'cancel'].forEach(t => {
+                document.getElementById('tab-' + t).classList.remove('tab-active');
+                document.getElementById('content-' + t).classList.add('hidden');
+            });
+            document.getElementById('tab-' + tab).classList.add('tab-active');
+            document.getElementById('content-' + tab).classList.remove('hidden');
+            loadUserTabs();
+        }
+
+        // Mua PROXY
+        function buyProxy(type, price) {
+            const data = getStorage();
+            const user = data.users.find(u => u.id === currentUser.id);
+
+            if (user.balance < price) return alert('Số dư không đủ! Vui lòng nạp thêm tiền.');
+
+            // Trừ tiền ngay
+            user.balance -= price;
+            currentUser.balance = user.balance;
+
+            // Gửi yêu cầu cho admin
+            const req = {
+                id: Date.now(),
+                userId: user.id,
+                username: user.username,
+                type: type,
+                price: price,
+                status: 'pending',
+                time: new Date().toLocaleString('vi-VN')
+            };
+            data.keyRequests.push(req);
+            data.transactions.push({
+                id: Date.now(),
+                userId: user.id,
+                type: 'trừ',
+                amount: price,
+                note: `Mua gói ${type} PROXY`,
+                time: req.time
+            });
+
+            saveStorage(data);
+            updateUserInfo();
+            alert('Đã gửi yêu cầu mua thành công! Chờ admin xác nhận trong 1-5 phút.');
+        }
+
+        // Yêu cầu nạp chuyển khoản
+        function requestBankDeposit() {
+            const amount = parseInt(document.getElementById('amount-bank').value);
+            if (!amount || amount < 30000) return alert('Số tiền tối thiểu là 30.000đ!');
+
+            const data = getStorage();
+            const req = {
+                id: Date.now(),
+                userId: currentUser.id,
+                username: currentUser.username,
+                amount: amount,
+                status: 'pending',
+                time: new Date().toLocaleString('vi-VN')
+            };
+            data.bankRequests.push(req);
+            saveStorage(data);
+            alert('Đã gửi yêu cầu! Chờ admin kiểm tra & cộng tiền.');
+            document.getElementById('amount-bank').value = '';
+        }
+
+        // Yêu cầu nạp thẻ cào
+        function requestCardDeposit() {
+            const provider = document.getElementById('card-provider').value;
+            const value = parseInt(document.getElementById('card-value').value);
+            const seri = document.getElementById('card-seri').value.trim();
+            const code = document.getElementById('card-code').value.trim();
+
+            if (!provider || !value || !seri || !code) return alert('Vui lòng nhập đủ thông tin thẻ!');
+
+            const data = getStorage();
+            const req = {
+                id: Date.now(),
+                userId: currentUser.id,
+                username: currentUser.username,
+                provider: provider,
+                value: value,
+                seri: seri,
+                code: code,
+                status: 'pending',
+                time: new Date().toLocaleString('vi-VN')
+            };
+            data.cardRequests.push(req);
+            saveStorage(data);
+            alert('Đã gửi yêu cầu! Chờ admin kiểm tra & cộng tiền.');
+            document.getElementById('card-provider').value = '';
+            document.getElementById('card-value').value = '';
+            document.getElementById('card-seri').value = '';
+            document.getElementById('card-code').value = '';
+        }
+
+        // Tải dữ liệu tab người dùng
+        function loadUserTabs() {
+            const data = getStorage();
+            const uid = currentUser.id;
+
+            // Tab key
+            const keyList = data.userKeys.filter(k => k.userId === uid);
+            document.getElementById('list-key').innerHTML = keyList.length ? 
+                keyList.map(k => `<div class="bg-white/5 p-2 rounded border-l-4 border-green-500">
+                    <p>Gói: ${k.package}</p>
+                    <p>Key: <span class="font-mono">${k.key}</span></p>
+                    <p>Ngày nhận: ${k.time}</p>
+                </div>`).join('') : 'Chưa có key nào';
+
+            // Tab nạp tiền
+            const depList = [...data.bankRequests, ...data.cardRequests].filter(r => r.userId === uid);
+            document.getElementById('list-deposit').innerHTML = depList.length ?
+                depList.map(r => `<div class="bg-white/5 p-2 rounded border-l-4 ${r.status === 'pending' ? 'border-yellow-500' : r.status === 'approved' ? 'border-green-500' : 'border-red-500'}">
+                    <p>Loại: ${r.provider ? 'Thẻ ' + r.provider : 'Chuyển khoản'}</p>
+                    <p>Số tiền: ${r.amount.toLocaleString('vi-VN')}đ</p>
+                    <p>Trạng thái: ${r.status === 'pending' ? 'Đang chờ' : r.status === 'approved' ? 'Đã cộng tiền' : 'Đã huỷ'}</p>
+                    <p>Thời gian: ${r.time}</p>
+                </div>`).join('') : 'Chưa có yêu cầu nào';
+
+            // Tab giao dịch
+            const transList = data.transactions.filter(t => t.userId === uid);
+            document.getElementById('list-transaction').innerHTML = transList.length ?
+                transList.map(t => `<div class="bg-white/5 p-2 rounded border-l-4 ${t.type === 'nhận' ? 'border-green-500' : 'border-orange-500'}">
+                    <p>${t.note}</p>
+                    <p>Số tiền: ${t.amount.toLocaleString('vi-VN')}đ</p>
+                    <p>Thời gian: ${t.time}</p>
+                </div>`).join('') : 'Chưa có giao dịch nào';
+
+            // Tab huỷ
+            const cancelList = [...data.bankRequests, ...data.cardRequests].filter(r => r.userId === uid && r.status === 'rejected');
+            document.getElementById('list-cancel').innerHTML = cancelList.length ?
+                cancelList.map(r => `<div class="bg-white/5 p-2 rounded border-l-4 border-red-500">
+                    <p>Loại: ${r.provider ? 'Thẻ ' + r.provider : 'Chuyển khoản'}</p>
+                    <p>Số tiền: ${r.amount.toLocaleString('vi-VN')}đ</p>
+                    <p>Lý do: Thẻ không hợp lệ / Không nhận được tiền</p>
+                    <p>Thời gian: ${r.time}</p>
+                </div>`).join('') : 'Chưa có yêu cầu nào bị huỷ';
+        }
+
+        // Tải dữ liệu admin
+        function loadAdminData() {
+            const data = getStorage();
+
+            // Lịch sử tài khoản
+            document.getElementById('admin-accounts').innerHTML = data.accountsLog.length ?
+                data.accountsLog.map(a => `<div class="bg-white/5 p-2 rounded">ID: ${a.id} | Tên: ${a.username} | Ngày: ${a.time}</div>`).join('') : 'Chưa có tài khoản';
+
+            // Yêu cầu chuyển khoản
+            document.getElementById('admin-bank-reqs').innerHTML = data.bankRequests.filter(r => r.status === 'pending').length ?
+                data.bankRequests.filter(r => r.status === 'pending').map(r => `<div class="bg-white/5 p-2 rounded mb-2">
+                    <p>Người dùng: ${r.username}</p>
+                    <p>Số tiền: ${r.amount.toLocaleString('vi-VN')}đ</p>
+                    <p>Thời gian: ${r.time}</p>
+                    <button onclick="approveBank(${r.id})" class="bg-green-500 px-2 py-1 rounded text-xs mr-1">Xác nhận</button>
+                    <button onclick="rejectBank(${r.id})" class="bg-red-500 px-2 py-1 rounded text-xs">Huỷ</button>
+                </div>`).join('') : 'Không có yêu cầu mới';
+
+            // Yêu cầu thẻ cào
+            document.getElementById('admin-card-reqs').innerHTML = data.cardRequests.filter(r => r.status === 'pending').length ?
+                data.cardRequests.filter(r => r.status === 'pending').map(r => `<div class="bg-white/5 p-2 rounded mb-2">
+                    <p>Người dùng: ${r.username}</p>
+                    <p>Nhà mạng: ${r.provider} | Mệnh giá: ${r.value.toLocaleString('vi-VN')}đ</p>
+                    <p>Seri: ${r.seri} | Mã: ${r.code}</p>
+                    <p>Thời gian: ${r.time}</p>
+                    <button onclick="approveCard(${r.id})" class="bg-green-500 px-2 py-1 rounded text-xs mr-1">Xác nhận</button>
+                    <button onclick="rejectCard(${r.id})" class="bg-red-500 px-2 py-1 rounded text-xs">Huỷ</button>
+                </div>`).join('') : 'Không có yêu cầu mới';
+
+            // Yêu cầu key
+            document.getElementById('admin-key-reqs').innerHTML = data.keyRequests.filter(r => r.status === 'pending').length ?
+                data.keyRequests.filter(r => r.status === 'pending').map(r => `<div class="bg-white/5 p-2 rounded mb-2">
+                    <p>Người dùng: ${r.username}</p>
+                    <p>Gói: ${r.type} | Giá: ${r.price.toLocaleString('vi-VN')}đ</p>
+                    <p>Thời gian: ${r.time}</p>
+                    <input type="text" id="key-${r.id}" placeholder="Nhập key" class="w-full p-1 mt-1 rounded bg-white/20 text-xs">
+                    <button onclick="sendKey(${r.id})" class="bg-blue-500 px-2 py-1 rounded text-xs mt-1">Gửi key</button>
+                </div>`).join('') : 'Không có yêu cầu mới';
+        }
+
+        // Xác nhận chuyển khoản
+        function approveBank(reqId) {
+            const data = getStorage();
+            const req = data.bankRequests.find(r => r.id === reqId);
+            const user = data.users.find(u => u.id === req.userId);
+
+            req.status = 'approved';
+            user.balance += req.amount;
+            data.transactions.push({
+                id: Date.now(),
+                userId: user.id,
+                type: 'nhận',
+                amount: req.amount,
+                note: 'Nạp tiền chuyển khoản',
+                time: new Date().toLocaleString('vi-VN')
+            });
+            saveStorage(data);
+            loadAdminData();
+        }
+
+        function rejectBank(reqId) {
+            const data = getStorage();
+            const req = data.bankRequests.find(r => r.id === reqId);
+            req.status = 'rejected';
+            saveStorage(data);
+            loadAdminData();
+        }
+
+        // Xác nhận thẻ cào
+        function approveCard(reqId) {
+            const data = getStorage();
+            const req = data.cardRequests.find(r => r.id === reqId);
+            const user = data.users.find(u => u.id === req.userId);
+
+            req.status = 'approved';
+            user.balance += req.value;
+            data.transactions.push({
+                id: Date.now(),
+                userId: user.id,
+                type: 'nhận',
+                amount: req.value,
+                note: `Nạp thẻ ${req.provider}`,
+                time: new Date().toLocaleString('vi-VN')
+            });
+            saveStorage(data);
+            loadAdminData();
+        }
+
+        function rejectCard(reqId) {
+            const data = getStorage();
+            const req = data.cardRequests.find(r => r.id === reqId);
+            req.status = 'rejected';
+            saveStorage(data);
+            loadAdminData();
+        }
+
+        // Gửi key cho người dùng
+        function sendKey(reqId) {
+            const key = document.getElementById('key-' + reqId).value.trim();
+            if (!key) return alert('Vui lòng nhập key!');
+
+            const data = getStorage();
+            const req = data.keyRequests.find(r => r.id === reqId);
+            req.status = 'completed';
+            data.userKeys.push({
+                id: Date.now(),
+                userId: req.userId,
+                package: req.type,
+                key: key,
+                time: new Date().toLocaleString('vi-VN')
+            });
+            saveStorage(data);
+            loadAdminData();
+            alert('Đã gửi key thành công!');
+        }
+
+        // Kiểm tra trạng thái đăng nhập khi mở trang
+        window.onload = function() {
+            const savedUser = localStorage.getItem('current_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showUserDashboard();
+            }
+        }
+    </script>
+</body>
+</html>
